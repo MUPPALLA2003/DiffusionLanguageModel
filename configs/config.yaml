@@ -1,0 +1,4 @@
+tokenizer:
+
+  path: "tokenizer/tokenizer_8192.json"
+  vocab_size: 8192
