@@ -2,3 +2,8 @@ tokenizer:
 
   path: "tokenizer/tokenizer_8192.json"
   vocab_size: 8192
+
+data:
+
+  train_path: "data_bin/train.bin"
+  validation_path: "data_bin/validation.bin"  
