@@ -3,6 +3,7 @@ from datasets import load_dataset
 from tokenizers import Tokenizer
 import yaml
 from tqdm import tqdm
+import os
 
 def load_tokenizer_file(file_path:str):
 
@@ -11,22 +12,30 @@ def load_tokenizer_file(file_path:str):
 
     return tok,eos_id
 
-def prepare(file_path:str,split:str,out_path:str):
+def prepare(file_path:str,split:str,out_path:str,batch_size:int=1000):
 
     ds = load_dataset("roneneldan/TinyStories",split=split)
-    ids = []
+    text = ds["text"]
+    os.makedirs(os.path.dirname(out_path),exist_ok=True)
 
     tokenizer,eos_id = load_tokenizer_file(file_path)
     print("Encoding data started")
 
-    for ex in tqdm(ds,desc=f"Tokenizing {split}"):
+    with open(out_path,"wb") as f:
 
-        ids.extend(tokenizer.encode(ex["text"]).ids)
-        ids.append(eos_id)
-                             
-    np.array(ids,dtype=np.uint16).tofile(out_path)
+        for i in tqdm(range(0,len(text),batch_size),desc=f"Tokenizing {split}"):
 
-    print(f"{out_path}:{len(ids):,} tokens")
+            batch_ids = []
+
+            for enc in tokenizer.encode_batch(text[i : i + batch_size]):
+
+                batch_ids.extend(enc.ids)
+                batch_ids.append(eos_id)   
+                        
+            np.array(batch_ids, dtype=np.uint16).tofile(f)
+
+
+    print(f"{out_path}: {os.path.getsize(out_path) // 2:,} tokens")
 
 if __name__ == "__main__":
 
