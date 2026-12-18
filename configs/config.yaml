@@ -1,9 +1,64 @@
 tokenizer:
 
   path: "tokenizer/tokenizer_8192.json"
-  vocab_size: 8192
+  vocab_size: 8192      
+  mask_id: 1         
 
 data:
 
   train_path: "data_bin/train.bin"
-  validation_path: "data_bin/validation.bin"  
+  validation_path: "data_bin/validation.bin"
+
+model:
+
+  n_layers: 4
+  d_model: 256
+  n_heads: 8
+  n_kv_heads: 2
+  max_seq_len: 512
+  max_time_steps: 100     # new: size of the time-embedding table
+  dropout: 0.0
+  rope_base: 500000.0
+  multiple_of: 256
+
+train:
+
+  is_ddp: true
+  seed: 42
+  batch_size: 32
+  grad_accum_steps: 4
+  epochs: 1
+  lr: 6.0e-4
+  min_lr: 6.0e-5
+  warmup_steps: 200
+  weight_decay: 0.1
+  grad_clip: 1.0
+  log_interval: 20
+  eval_interval: 500
+  eval_iters: 50
+  save_interval: 500
+  checkpoint_dir: "checkpoints"
+  plot_path: "plots/training_curve.png"
+  max_steps: null
+
+wandb:
+
+  enabled: false
+  project: "llada-tinystories"
+  run_name: "llada-tinystories"
+  mode: "offline"
+
+profiler:
+
+  enabled: false
+  log_dir: "logs/profiler"
+  wait: 5
+  warmup: 2
+  active: 3
+  repeat: 3
+
+nsight:
+
+  enabled: false
+  start_step: 20
+  end_step: 25  
