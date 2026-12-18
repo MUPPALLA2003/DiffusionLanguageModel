@@ -33,6 +33,7 @@ class GQAttentionLLaDA(nn.Module):
         self.n_kv_heads = n_kv_heads
         self.head_dim = d_model // n_heads
         self.n_rep = n_heads // n_kv_heads
+        self.max_seq_len = max_seq_len
         self.d_model = d_model
         self.is_flash = is_flash
         self.attn_drop = nn.Dropout(attn_drop)
@@ -56,7 +57,7 @@ class GQAttentionLLaDA(nn.Module):
 
         else:
 
-            logits = q @ k.trasnpose(-2,-1)
+            logits = q @ k.transpose(-2,-1)
             logits = logits / (self.head_dim ** 0.5)
             weights = torch.softmax(logits,dim=-1)
             weights = self.attn_drop(weights)

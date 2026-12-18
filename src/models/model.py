@@ -15,6 +15,7 @@ class LLadaModel(nn.Module):
         self.encoder_layers = nn.ModuleList(EncoderLayer(multiple_of,d_model,n_heads,max_seq_len,is_flash,attn_drop,n_kv_heads,rope_base) for _ in range(n_layers))
         self.final_norm = RMSNorm(d_model)
         self.proj_head = nn.Linear(d_model,vocab_size)
+        self.max_seq_len = max_seq_len
 
     def forward(self,input_ids:torch.Tensor,time_step:torch.Tensor) -> torch.Tensor:
 
