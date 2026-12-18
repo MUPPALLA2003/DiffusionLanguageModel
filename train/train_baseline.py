@@ -125,7 +125,7 @@ def main():
 
     raw_model = LLadaModel(cfg["tokenizer"]["vocab_size"], T, m["multiple_of"], m["d_model"],
                            m["n_heads"], m["max_seq_len"], True, m["n_layers"], m["dropout"],
-                           m["n_kv_heads"], m["rope_base"]).to(device)
+                           m["n_kv_heads"], m["rope_base"],m["weight_tying"]).to(device)
     model = DDP(raw_model, device_ids=[local_rank]) if is_ddp else raw_model
 
     if is_main:

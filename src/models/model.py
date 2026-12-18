@@ -7,7 +7,7 @@ from .RMSNorm import RMSNorm
 
 class LLadaModel(nn.Module):
 
-    def __init__(self,vocab_size:int,max_time_steps:int,multiple_of:int,d_model:int,n_heads:int,max_seq_len:int,is_flash:bool,n_layers:int,attn_drop:float,n_kv_heads:Optional[int] = None,rope_base:float = 500000.0) -> None:
+    def __init__(self,vocab_size:int,max_time_steps:int,multiple_of:int,d_model:int,n_heads:int,max_seq_len:int,is_flash:bool,n_layers:int,attn_drop:float,n_kv_heads:Optional[int] = None,rope_base:float = 500000.0,weight_tying:bool=True) -> None:
 
         super().__init__()
 
@@ -16,6 +16,22 @@ class LLadaModel(nn.Module):
         self.final_norm = RMSNorm(d_model)
         self.proj_head = nn.Linear(d_model,vocab_size)
         self.max_seq_len = max_seq_len
+
+        if weight_tying:
+
+            self.proj_head.weight = self.input_embeddings.embedding.weight
+
+        self.apply(self._init_weights)
+
+    def _init_weights(self,module:nn.Module) -> None:
+
+        if isinstance(module,nn.Linear):
+
+            nn.init.normal_(module.weight,mean=0.0,std=0.02)
+
+        elif isinstance(module,nn.Embedding):
+
+            nn.init.normal_(module.weight,mean=0.0,std=0.02)    
 
     def forward(self,input_ids:torch.Tensor,time_step:torch.Tensor) -> torch.Tensor:
 

@@ -12,14 +12,15 @@ data:
 model:
 
   n_layers: 4
-  d_model: 256
-  n_heads: 8
+  d_model: 128
+  n_heads: 4
   n_kv_heads: 2
   max_seq_len: 512
-  max_time_steps: 100     # new: size of the time-embedding table
+  max_time_steps: 100     
   dropout: 0.0
   rope_base: 500000.0
   multiple_of: 256
+  weight_tying : true
 
 train:
 
